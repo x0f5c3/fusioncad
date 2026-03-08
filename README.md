@@ -68,6 +68,10 @@ When dragging the extrude gizmo through zero, the operation **automatically swit
 - **Individual face selection** for direct editing workflows
 - Cross-platform: **Windows**, **macOS**, **Linux**
 
+## Divergence from FreeCAD
+
+For a concise assessment of how far this fork currently diverges from upstream `FreeCAD/FreeCAD`, and what it would likely take to retain the FusionCAD functionality while staying up to date, see [DIVERGENCE.md](DIVERGENCE.md).
+
 ## Underlying Technology
 
 | Component | Description |
