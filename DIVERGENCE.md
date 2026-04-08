@@ -113,6 +113,53 @@ The likely work items are:
 3. Re-test unified modeling commands and face-editing features end-to-end
 4. Re-validate any custom shortcuts, navigation, and selection behavior
 
+### Specific assessment: moving to FreeCAD 1.1
+
+If the target is not current upstream `main`, but the FreeCAD 1.1 line specifically, the job gets **harder**, not easier.
+
+Snapshot used for this comparison:
+
+- Date: 2026-04-08
+- Upstream release branch: `releases/FreeCAD-1-1`
+- Upstream release tag: `1.1.0`
+- Common ancestor with `origin/main`: `af2d42a4aa4ad7401f2c426401539a99f80e3e84`
+- Common ancestor date: 2025-11-05
+
+Relative to FreeCAD 1.1, `origin/main` is:
+
+- **1,178 commits ahead** of `releases/FreeCAD-1-1`
+- **622 commits behind** `releases/FreeCAD-1-1`
+- **1,178 commits ahead** of tag `1.1.0`
+- **568 commits behind** tag `1.1.0`
+
+This is important because it means FusionCAD is no longer just a small feature delta on top of the 1.1 release line. It already includes a large amount of post-1.1 development history from the FreeCAD development branch.
+
+From the common base to the current heads:
+
+- `origin/main` changed **3,487 files**
+- `releases/FreeCAD-1-1` changed **1,755 files**
+- **1,631 files** were changed on both sides
+
+That overlap includes many files in the most conflict-prone areas:
+
+- `src/Mod/PartDesign` — **69 overlapping files**
+- `src/Mod/Sketcher` — **96 overlapping files**
+- many overlapping files throughout `src/Gui`
+
+In practice, that means "catch up to FreeCAD 1.1" is not a normal forward sync. It is much closer to:
+
+1. taking a fork that already follows newer FreeCAD development work,
+2. moving it onto an older stable branch,
+3. and then reapplying the FusionCAD-specific UX and PartDesign changes without losing dependencies on newer upstream code.
+
+Reasonable estimate for a FreeCAD 1.1 target:
+
+- **Best case:** 1-2 engineer weeks if the scope is reduced to a narrow subset of FusionCAD features
+- **Likely case:** **3-6 engineer weeks**
+- **Worst case:** longer, if key FusionCAD behavior depends on APIs or GUI/Sketcher internals that only exist on newer FreeCAD development commits
+
+So if the goal is strictly **"run on FreeCAD 1.1"**, this should be treated as a **backport project**, not a routine merge.
+
 ### Ongoing maintenance after the catch-up
 
 If the fork continues to drift for long periods, the same problem will repeat. After the initial catch-up, keeping up with upstream should be much cheaper if merges happen regularly.
@@ -163,6 +210,10 @@ To retain the new functionality while staying close to FreeCAD upstream:
 4. **Sync with upstream frequently**
    - Smaller, more frequent merges will reduce conflict cost far more than any one-time cleanup.
 
+5. **If targeting FreeCAD 1.1, start from 1.1 and replay the FusionCAD delta**
+   - A direct merge from the current FusionCAD branch down onto `releases/FreeCAD-1-1` would pull in too much unrelated development history.
+   - A safer plan is to branch from FreeCAD 1.1 and then port the FusionCAD-specific feature set deliberately, validating dependencies as each piece is reintroduced.
+
 ## Bottom line
 
 FusionCAD does **not** currently look like a deeply independent long-lived fork with thousands of custom commits. Instead, it looks like:
@@ -189,4 +240,9 @@ BASE=$(git merge-base origin/main upstream/main)
 git rev-list --left-right --count origin/main...upstream/main
 git diff --shortstat "$BASE"..origin/main
 git diff --name-only "$BASE"..origin/main
+
+git fetch upstream releases/FreeCAD-1-1:refs/remotes/upstream/releases/FreeCAD-1-1
+BASE_11=$(git merge-base origin/main upstream/releases/FreeCAD-1-1)
+git rev-list --left-right --count origin/main...upstream/releases/FreeCAD-1-1
+git rev-list --left-right --count origin/main...1.1.0
 ```
